@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Compatibility Check 💞</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; user-select:none; }
+  body {
+    background: linear-gradient(135deg, #ffe6ea 0%, #ffc3d0 100%);
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center;
+    padding:20px;
+  }
+  .card {
+    background:#fff; border-radius:24px; padding:28px 22px; max-width:380px; width:100%; text-align:center;
+    box-shadow:0 15px 35px rgba(230,80,115,0.2);
+  }
+  h1 { color:#e63956; font-size:20px; margin-bottom:16px; }
+  .question { display:none; text-align:left; }
+  .question.active { display:block; }
+  .qtext { font-weight:700; color:#c72c48; font-size:15px; margin-bottom:12px; }
+  .answers { display:flex; flex-direction:column; gap:10px; }
+  .answer-btn {
+    padding:12px 16px; border-radius:12px; border:2px solid #ff8fa3; background:#fff0f3;
+    color:#c72c48; font-weight:600; font-size:14px; text-align:left; cursor:pointer;
+  }
+  .answer-btn:active { background:#ffd9e0; }
+  .progress { font-size:12px; color:#b06070; font-weight:600; margin-bottom:16px; }
+  .result { display:none; }
+  .score-circle {
+    width:150px; height:150px; border-radius:50%; margin:0 auto 16px;
+    background: conic-gradient(#ff4769 var(--pct), #ffe1e6 0);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .score-inner {
+    width:120px; height:120px; border-radius:50%; background:#fff; display:flex;
+    align-items:center; justify-content:center; font-size:26px; font-weight:800; color:#e63956;
+  }
+  .verdict { font-weight:700; color:#c72c48; font-size:16px; margin-bottom:6px; }
+  .verdict-sub { font-size:13px; color:#888; }
+  .restart-btn {
+    margin-top:18px; padding:10px 24px; border:none; border-radius:50px; background:#ff4769; color:#fff;
+    font-weight:700; font-size:13px; cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>How compatible are we? 💞</h1>
+  <div class="progress" id="progress">Question 1 of 5</div>
+
+  <div id="quizArea"></div>
+
+  <div class="result" id="resultArea">
+    <div class="score-circle" style="--pct: 0deg" id="scoreCircle">
+      <div class="score-inner" id="scoreNum">0%</div>
+    </div>
+    <div class="verdict" id="verdictText"></div>
+    <div class="verdict-sub" id="verdictSub"></div>
+    <button class="restart-btn" id="restartBtn">Take it again</button>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    { q: "How do you feel about spontaneous plans?", a: ["Love them, let's go!", "Prefer a heads up", "Depends on my mood", "Only on weekends"] },
+    { q: "Ideal Sunday together?", a: ["Cozy at home", "Out exploring", "A mix of both", "Sleeping in all day"] },
+    { q: "How do you show love best?", a: ["Words", "Quality time", "Little gifts", "Acts of service"] },
+    { q: "Pick a vibe:", a: ["Coffee shop", "Beach sunset", "City lights", "Mountain view"] },
+    { q: "What matters most in us?", a: ["Trust", "Laughter", "Support", "Adventure"] }
+  ];
+
+  let current = 0;
+  const quizArea = document.getElementById('quizArea');
+  const progress = document.getElementById('progress');
+
+  function renderQuestion() {
+    const item = questions[current];
+    progress.innerText = `Question ${current+1} of ${questions.length}`;
+    quizArea.innerHTML = `
+      <div class="question active">
+        <div class="qtext">${item.q}</div>
+        <div class="answers">
+          ${item.a.map(ans => `<button class="answer-btn">${ans}</button>`).join('')}
+        </div>
+      </div>
+    `;
+    document.querySelectorAll('.answer-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        current++;
+        if (current < questions.length) {
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      });
+    });
+  }
+
+  function showResult() {
+    quizArea.style.display = 'none';
+    progress.style.display = 'none';
+    document.getElementById('resultArea').style.display = 'block';
+
+    const pct = Math.floor(Math.random()*16) + 84; // always lands 84-99% because obviously
+    document.getElementById('scoreCircle').style.setProperty('--pct', (pct*3.6)+'deg');
+    document.getElementById('scoreNum').innerText = pct + '%';
+
+    let verdict, sub;
+    if (pct >= 95) { verdict = "Practically soulmates 💍"; sub = "The universe really said 'these two.'"; }
+    else if (pct >= 90) { verdict = "Extremely compatible 💖"; sub = "You two just get each other."; }
+    else { verdict = "Wonderfully matched 🥰"; sub = "Every day together makes it stronger."; }
+
+    document.getElementById('verdictText').innerText = verdict;
+    document.getElementById('verdictSub').innerText = sub;
+  }
+
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    current = 0;
+    document.getElementById('resultArea').style.display = 'none';
+    quizArea.style.display = 'block';
+    progress.style.display = 'block';
+    renderQuestion();
+  });
+
+  renderQuestion();
+</script>
+</body>
+</html>
